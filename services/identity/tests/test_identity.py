@@ -161,3 +161,11 @@ def test_one_phone_makes_three_accounts_an_hour_but_a_shared_ip_makes_more(clien
     assert [join(f"one_{n}", "phone") for n in range(4)] == [201, 201, 201, 429]
     assert join("one_0", "phone_b") == 409  # a taken name
     assert [join(f"two_{n}", f"phone{n}") for n in range(8)] == [201] * 8
+
+
+def test_me_of_a_guest_is_null(client):
+    r = client.get("/auth/me", headers=Caller().headers())
+    assert (r.status_code, r.json()) == (200, None)
+    register(client)
+    assert client.get("/auth/me", headers=as_user(1)).json()["username"] == "Aziz_77"
+    assert client.get("/auth/me", headers=as_user(99)).status_code == 401

@@ -155,9 +155,10 @@ def logout(response: Response):
     return sc.OkOut()
 
 
-@router.get("/me", response_model=sc.UserOut)
-def me(caller: UserCaller, db: Db):
-    return out(current(db, caller))
+@router.get("/me", response_model=sc.UserOut | None)
+def me(caller: AnyCaller, db: Db):
+    """null: a guest."""
+    return out(current(db, caller)) if caller.user_id else None
 
 
 @router.post("/recover", response_model=sc.RegisteredOut)
