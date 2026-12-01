@@ -171,3 +171,17 @@ class NoticesOut(BaseModel):
     unread: int
     requests: list[RequestOut]
     items: list[NoticeOut]
+
+
+class TelegramOut(BaseModel):
+    # None: this server has no bot.
+    bot: str | None
+    linked: bool
+
+
+class TelegramLinkIn(BaseModel):
+    lang: Literal["uz", "ru", "en"] = "uz"
+
+
+class TelegramLinkOut(BaseModel):
+    url: str

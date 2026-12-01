@@ -29,6 +29,7 @@ ROUTES = {
     "instructors": "community",
     "trips": "community",
     "notifications": "community",
+    "telegram": "community",
     "agent": "agent",
 }
 AGENT_PATHS = {"agent/chat", "agent/listing-draft", "agent/health"}

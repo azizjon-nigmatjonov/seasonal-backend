@@ -8,11 +8,13 @@ Five FastAPI services. Each has its own SQLite file in `data/` and its own migra
 | identity | 8421 | accounts, recovery codes, email |
 | content | 8422 | alerts, articles, debates, complaints |
 | market | 8423 | listings and their photos |
-| community | 8424 | instructors, reviews, trips, notifications |
+| community | 8424 | instructors, reviews, trips, notifications, Telegram bot |
 
 `libs/common` has settings, database, auth between services, limits, photo handling and migrations.
 
 `make dev` runs all, `make test`, `make lint`, `make migrate s=content m="add column"`. Settings: `.env.example`. Emails print to the log until `EMAIL_BACKEND` is `smtp` or `resend`.
+
+**Telegram.** With `TELEGRAM_BOT_TOKEN` (from @BotFather) community sends notifications and takes Yes and No back. Without it they stay on the site. Two running servers must not share a token: they would take each other's messages.
 
 ## As a server on one computer
 

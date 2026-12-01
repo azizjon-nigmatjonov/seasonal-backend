@@ -5,7 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -64,6 +64,10 @@ class Settings(BaseSettings):
     complaint_supporters: int = 5
     complaint_vote_hours: int = 48
     scheduler_enabled: bool = True
+
+    # --- community: notifications in Telegram, off without a token ---
+    telegram_bot_token: SecretStr = SecretStr("")
+    telegram_api: str = "https://api.telegram.org"
 
     # --- gateway ---
     # When set, only requests carrying it are answered. The website's server adds it,

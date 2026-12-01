@@ -1,4 +1,4 @@
-"""What people are told. A Telegram bot would send from ``tell`` too."""
+"""What people are told, on the site and through ``telegram_bot``."""
 
 from datetime import timedelta
 
