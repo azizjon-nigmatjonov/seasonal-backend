@@ -8,7 +8,7 @@ Five FastAPI services. Each has its own SQLite file in `data/` and its own migra
 | identity | 8421 | accounts, recovery codes, email |
 | content | 8422 | alerts, articles, debates, complaints |
 | market | 8423 | listings and their photos |
-| community | 8424 | instructors, reviews, rides |
+| community | 8424 | instructors, reviews, trips, notifications |
 
 `libs/common` has settings, database, auth between services, limits, photo handling and migrations.
 

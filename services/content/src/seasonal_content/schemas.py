@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, HttpUrl, field_validator
 
-TargetType = Literal["article", "alert", "comment", "listing", "instructor", "meetup", "review"]
+TargetType = Literal["article", "alert", "comment", "listing", "instructor", "trip", "review"]
 
 
 class SubmissionIn(BaseModel):

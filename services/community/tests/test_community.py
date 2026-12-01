@@ -1,11 +1,10 @@
 import io
-from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 from seasonal_common.caller import Caller, internal_headers
-from seasonal_common.db import make_engine, utcnow
+from seasonal_common.db import make_engine
 from seasonal_common.settings import get_settings
 from seasonal_community import routes
 from seasonal_community.main import app
@@ -103,54 +102,11 @@ def test_only_an_admin_verifies(client):
     assert r.json()["verified"] is True
 
 
-def ride(client, uid=1, hours=12, **extra):
-    body = {
-        "kind": "ride",
-        "title": "Car to Amirsoy",
-        "seats": 2,
-        "share_uzs": 70_000,
-        "starts_at": (utcnow() + timedelta(hours=hours)).isoformat(),
-        "telegram": "@driver_one",
-    } | extra
-    return client.post("/meetups", json=body, headers=user(uid))
-
-
-def test_contact_is_for_people_who_joined(client):
-    ride(client)
-    seen = client.get("/meetups", headers=GUEST).json()[0]
-    assert seen["telegram"] is None and seen["guests"] == [] and seen["seats_left"] == 2
-    joined = client.post("/meetups/1/join", headers=user(2)).json()
-    assert joined["telegram"] == "driver_one" and joined["guests"] == ["rider2"]
-
-
-def test_seats_run_out_and_come_back(client):
-    ride(client)
-    for uid in (2, 3):
-        client.post("/meetups/1/join", headers=user(uid))
-    assert client.post("/meetups/1/join", headers=user(4)).json()["detail"] == "no_seats"
-    client.post("/meetups/1/leave", headers=user(2))
-    assert client.post("/meetups/1/join", headers=user(4)).status_code == 200
-
-
-def test_no_rides_in_the_past(client):
-    assert ride(client, hours=-1).json()["detail"] == "starts_in_the_past"
-
-
-def test_only_the_host_cancels(client):
-    ride(client)
-    assert client.delete("/meetups/1", headers=user(2)).status_code == 403
-    assert client.delete("/meetups/1", headers=user(1)).status_code == 204
-    assert client.get("/meetups").json() == []
-
-
 def test_moderation(client):
     profile(client)
-    ride(client)
-    for kind in ("instructor", "meetup"):
-        assert client.get(f"/internal/moderation/{kind}/1").json()["live"] is True
-        client.post(f"/internal/moderation/{kind}/1/block")
+    assert client.get("/internal/moderation/instructor/1").json()["live"] is True
+    client.post("/internal/moderation/instructor/1/block")
     assert client.get("/instructors").json()["total"] == 0
-    assert client.get("/meetups").json() == []
     assert profile(client).json()["detail"] == "blocked"
     client.post("/internal/moderation/instructor/1/restore")
     assert client.get("/instructors").json()["total"] == 1

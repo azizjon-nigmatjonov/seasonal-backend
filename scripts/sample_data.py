@@ -66,13 +66,10 @@ for n, (letter, teaches, speaks, years, hourly, state, stars) in enumerate(PEOPL
 
 tz = timezone(timedelta(hours=5))
 start = datetime.now(tz).replace(hour=6, minute=30, second=0, microsecond=0)
-for days, place, seats, share in (
-    (3, "Buyuk Ipak Yo‘li metro", 3, 70_000),
-    (4, "Chilonzor", 2, 80_000),
-):
-    body = {"kind": "ride", "title": f"Sample: {place} - Amirsoy", "meeting_point": place}
-    body |= {"starts_at": (start + timedelta(days=days)).isoformat(), "seats": seats}
-    call("POST", "community", "/meetups", 9001 + days, json=body | {"share_uzs": share})
+for days, place, size, seats in ((3, "Buyuk Ipak Yo‘li metro", 4, 3), (4, "Chilonzor", 5, 2)):
+    body = {"meeting_point": place, "size": size, "has_car": True, "free_seats": seats}
+    body |= {"starts_at": (start + timedelta(days=days)).isoformat(), "note": "Sample trip."}
+    call("POST", "community", "/trips", 9001 + days, json=body)
 
 # These go through the agent, like everybody's.
 SENT = [

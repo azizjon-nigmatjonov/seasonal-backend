@@ -22,7 +22,7 @@ def photo_dir(service: str) -> Path:
     return path
 
 
-def save_photo(service: str, file: UploadFile) -> str:
+def save_photo(service: str, file: UploadFile, side: int = MAX_SIDE) -> str:
     from PIL import Image, ImageOps, UnidentifiedImageError
 
     data = file.file.read(MAX_BYTES + 1)
@@ -37,20 +37,21 @@ def save_photo(service: str, file: UploadFile) -> str:
         raise HTTPException(
             status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail="photo_unreadable"
         ) from exc
-    img.thumbnail((MAX_SIDE, MAX_SIDE))
+    img.thumbnail((side, side))
     name = f"{secrets.token_hex(12)}.webp"
     img.save(photo_dir(service) / name, "WEBP", quality=82)
     return name
 
 
-def photo_response(service: str, name: str) -> FileResponse:
+PUBLIC = "public, max-age=600"
+
+
+def photo_response(service: str, name: str, cache: str = PUBLIC) -> FileResponse:
     """Ten minutes in caches (the website's CDN keeps it too): a photo must be able to go."""
     path = photo_dir(service) / name
     if not is_photo_name(name) or not path.is_file():
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="not_found")
-    return FileResponse(
-        path, media_type="image/webp", headers={"Cache-Control": "public, max-age=600"}
-    )
+    return FileResponse(path, media_type="image/webp", headers={"Cache-Control": cache})
 
 
 def is_photo_name(name: str) -> bool:

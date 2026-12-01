@@ -35,6 +35,15 @@ class User(Base):
     # Optional, added later in settings. Only a verified address gets reset links.
     email: Mapped[str | None] = mapped_column(String(254), unique=True, index=True)
     email_verified_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    # Seen by people in the same trip group. Not checked by SMS, so never used
+    # for signing in.
+    phone: Mapped[str | None] = mapped_column(String(20))
+    telegram: Mapped[str | None] = mapped_column(String(32))
+    # Seen by anybody with an account.
+    photo: Mapped[str | None] = mapped_column(String(40))
+    ski_years: Mapped[int | None] = mapped_column(Integer)
+    snowboard_years: Mapped[int | None] = mapped_column(Integer)
+    hobbies: Mapped[str | None] = mapped_column(String(200))
     role: Mapped[Role] = mapped_column(Enum(Role, native_enum=False, length=16), default=Role.user)
     locale: Mapped[str] = mapped_column(String(5), default="uz")
     is_blocked: Mapped[bool] = mapped_column(Boolean, default=False)

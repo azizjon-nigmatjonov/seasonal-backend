@@ -1,8 +1,8 @@
-import re
 from datetime import datetime
 from typing import Annotated, Literal, Self
 
 from pydantic import AfterValidator, BaseModel, Field, model_validator
+from seasonal_common.contacts import optional_uz_phone, telegram_name
 
 Category = Literal[
     "ski",
@@ -22,28 +22,8 @@ Category = Literal[
 Condition = Literal["new", "like_new", "good", "used"]
 
 
-def _phone(v: str | None) -> str | None:
-    if not v:
-        return None
-    digits = re.sub(r"\D", "", v)
-    if len(digits) == 9:
-        digits = "998" + digits
-    if not re.fullmatch(r"998\d{9}", digits):
-        raise ValueError("an Uzbek phone number, like +998 90 123 45 67")
-    return "+" + digits
-
-
-def _telegram(v: str | None) -> str | None:
-    if not v:
-        return None
-    v = v.strip().removeprefix("https://t.me/").lstrip("@")
-    if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{4,31}", v):
-        raise ValueError("a Telegram username")
-    return v
-
-
-Phone = Annotated[str | None, AfterValidator(_phone)]
-Telegram = Annotated[str | None, AfterValidator(_telegram)]
+Phone = Annotated[str | None, AfterValidator(optional_uz_phone)]
+Telegram = Annotated[str | None, AfterValidator(telegram_name)]
 Price = Annotated[int, Field(ge=1_000, le=1_000_000_000)]
 
 

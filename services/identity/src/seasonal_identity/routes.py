@@ -3,10 +3,20 @@
 from datetime import timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Response,
+    UploadFile,
+    status,
+)
+from fastapi.responses import FileResponse
 from seasonal_common.caller import AdminCaller, AnyCaller, InternalOnly, UserCaller
 from seasonal_common.db import utcnow
 from seasonal_common.limits import RateLimiter
+from seasonal_common.photos import delete_photos, photo_response, save_photo
 from sqlalchemy import delete, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -38,8 +48,22 @@ register_limit = RateLimiter(40, 3600)
 register_device_limit = RateLimiter(3, 3600)
 recover_limit = RateLimiter(5, 900)
 email_limit = RateLimiter(5, 900)
+photo_limit = RateLimiter(20, 3600)
+
+PHOTO_SIDE = 512
 
 TTL = {TokenKind.verify_email: timedelta(days=2), TokenKind.reset_password: timedelta(hours=1)}
+
+
+def profile(user: User) -> dict:
+    return {
+        "phone": user.phone,
+        "telegram": user.telegram,
+        "photo": f"/api/auth/photos/{user.photo}" if user.photo else None,
+        "ski_years": user.ski_years,
+        "snowboard_years": user.snowboard_years,
+        "hobbies": user.hobbies,
+    }
 
 
 def out(user: User) -> sc.UserOut:
@@ -50,6 +74,7 @@ def out(user: User) -> sc.UserOut:
         locale=user.locale,
         has_email=user.email is not None,
         email_verified=user.email_verified_at is not None,
+        **profile(user),
     )
 
 
@@ -161,6 +186,42 @@ def me(caller: AnyCaller, db: Db):
     return out(current(db, caller)) if caller.user_id else None
 
 
+@router.put("/profile", response_model=sc.UserOut)
+def set_profile(data: sc.ProfileIn, caller: UserCaller, db: Db):
+    user = current(db, caller)
+    for key, value in data.model_dump().items():
+        setattr(user, key, value.strip() or None if isinstance(value, str) else value)
+    db.commit()
+    return out(user)
+
+
+@router.get("/photos/{name}")
+def photo(name: str, caller: UserCaller, db: Db) -> FileResponse:
+    """For people with an account. Names can't be guessed, and shared caches don't keep it."""
+    if not db.scalar(select(User.id).where(User.photo == name, User.is_blocked.is_(False))):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="not_found")
+    return photo_response("identity", name, "private, max-age=600")
+
+
+def replace_photo(db: Session, user: User, name: str | None) -> sc.UserOut:
+    old, user.photo = user.photo, name
+    db.commit()
+    delete_photos("identity", old)
+    return out(user)
+
+
+@router.post("/photo", response_model=sc.UserOut)
+def set_photo(file: UploadFile, caller: UserCaller, db: Db):
+    user = current(db, caller)
+    photo_limit.check(f"photo:{user.id}")
+    return replace_photo(db, user, save_photo("identity", file, PHOTO_SIDE))
+
+
+@router.delete("/photo", response_model=sc.UserOut)
+def remove_photo(caller: UserCaller, db: Db):
+    return replace_photo(db, current(db, caller), None)
+
+
 @router.post("/recover", response_model=sc.RegisteredOut)
 def recover(data: sc.RecoverIn, caller: AnyCaller, response: Response, db: Db):
     """Username + recovery code sets a new password. The code works once:
@@ -260,6 +321,12 @@ def block_user(user_id: int, blocked: bool, admin: AdminCaller, db: Db):
     user.session_version += 1
     db.commit()
     return sc.OkOut()
+
+
+@internal.post("/profiles", response_model=list[sc.ProfileOut])
+def profiles(data: sc.IdsIn, db: Db):
+    rows = db.scalars(select(User).where(User.id.in_(data.ids), User.is_blocked.is_(False)))
+    return [{"id": u.id, **profile(u)} for u in rows]
 
 
 @internal.get("/users/{user_id}/session")

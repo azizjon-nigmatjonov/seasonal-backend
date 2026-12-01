@@ -1089,14 +1089,18 @@ version = "0.1.0"
 source = { editable = "services/identity" }
 dependencies = [
     { name = "email-validator" },
+    { name = "pillow" },
     { name = "pwdlib", extra = ["argon2"] },
+    { name = "python-multipart" },
     { name = "seasonal-common" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "email-validator", specifier = ">=2.2" },
+    { name = "pillow", specifier = ">=11" },
     { name = "pwdlib", extras = ["argon2"], specifier = ">=0.2.1" },
+    { name = "python-multipart", specifier = ">=0.0.20" },
     { name = "seasonal-common", editable = "libs/common" },
 ]
 

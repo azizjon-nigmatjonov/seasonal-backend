@@ -1,7 +1,12 @@
+import io
+
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 from seasonal_common.caller import Caller, internal_headers
 from seasonal_common.db import make_engine
+from seasonal_common.photos import photo_dir
+from seasonal_common.settings import get_settings
 from seasonal_identity import emails, routes
 from seasonal_identity.main import app
 from seasonal_identity.models import Base, Role, User, database
@@ -9,7 +14,8 @@ from sqlalchemy.pool import StaticPool
 
 
 @pytest.fixture
-def client():
+def client(tmp_path, monkeypatch):
+    monkeypatch.setattr(get_settings(), "data_dir", tmp_path)
     engine = make_engine("sqlite://", poolclass=StaticPool)
     Base.metadata.create_all(engine)
     database.bind(engine)
@@ -19,6 +25,7 @@ def client():
         routes.register_device_limit,
         routes.recover_limit,
         routes.email_limit,
+        routes.photo_limit,
     ):
         limit.reset()
     emails.OUTBOX.clear()
@@ -169,3 +176,85 @@ def test_me_of_a_guest_is_null(client):
     register(client)
     assert client.get("/auth/me", headers=as_user(1)).json()["username"] == "Aziz_77"
     assert client.get("/auth/me", headers=as_user(99)).status_code == 401
+
+
+def test_contacts_are_written_in_one_way_and_can_be_removed(client):
+    register(client)
+    me = as_user(1)
+    body = {"phone": "90 123 45 67", "telegram": "https://t.me/aziz_rides"}
+    r = client.put("/auth/profile", json=body, headers=me).json()
+    assert (r["phone"], r["telegram"]) == ("+998901234567", "aziz_rides")
+    assert client.get("/auth/me", headers=me).json()["phone"] == "+998901234567"
+    r = client.put("/auth/profile", json={"phone": "", "telegram": None}, headers=me).json()
+    assert (r["phone"], r["telegram"]) == (None, None)
+
+
+@pytest.mark.parametrize("bad", [{"phone": "12345"}, {"telegram": "a b"}, {"telegram": "имя"}])
+def test_bad_contacts(client, bad):
+    register(client)
+    r = client.put("/auth/profile", json=bad, headers=as_user(1))
+    assert r.status_code == 422 and r.json()["detail"][0]["loc"][-1] == next(iter(bad))
+
+
+def upload(client, uid, color="red"):
+    img, buf = Image.new("RGB", (1200, 900), color), io.BytesIO()
+    img.save(buf, "JPEG")
+    files = {"file": ("a.jpg", buf.getvalue())}
+    return client.post("/auth/photo", files=files, headers=as_user(uid))
+
+
+def test_a_photo_is_for_people_with_an_account(client):
+    register(client)
+    register(client, "Other_1")
+    first = upload(client, 1).json()["photo"].removeprefix("/api")
+    r = client.get(first, headers=as_user(2))
+    assert r.headers["cache-control"] == "private, max-age=600"
+    with Image.open(io.BytesIO(r.content)) as saved:
+        assert saved.format == "WEBP" and max(saved.size) == 512
+    assert client.get(first, headers=Caller().headers()).status_code == 401
+    # a new photo replaces the file, and removing deletes it
+    second = upload(client, 1, "blue").json()["photo"].removeprefix("/api")
+    assert client.get(first, headers=as_user(2)).status_code == 404
+    assert len(list(photo_dir("identity").iterdir())) == 1
+    with database.session() as db:
+        db.get(User, 1).is_blocked = True
+        db.commit()
+    assert client.get(second, headers=as_user(2)).status_code == 404
+    with database.session() as db:
+        db.get(User, 1).is_blocked = False
+        db.commit()
+    assert client.delete("/auth/photo", headers=as_user(1)).json()["photo"] is None
+    assert not list(photo_dir("identity").iterdir())
+
+
+def test_experience_and_hobbies(client):
+    register(client)
+    body = {"ski_years": 5, "snowboard_years": 0, "hobbies": "  Climbing, chess "}
+    r = client.put("/auth/profile", json=body, headers=as_user(1)).json()
+    assert (r["ski_years"], r["snowboard_years"], r["hobbies"]) == (5, 0, "Climbing, chess")
+    assert (
+        client.put("/auth/profile", json={"hobbies": " "}, headers=as_user(1)).json()
+        | {
+            "hobbies": None,
+            "ski_years": None,
+        }
+        == client.get("/auth/me", headers=as_user(1)).json()
+    )
+    for bad in ({"ski_years": 81}, {"snowboard_years": -1}, {"hobbies": "x" * 201}):
+        assert client.put("/auth/profile", json=bad, headers=as_user(1)).status_code == 422
+
+
+def test_profiles_for_other_services(client):
+    register(client)
+    client.put("/auth/profile", json={"phone": "901234567"}, headers=as_user(1))
+    r = client.post("/internal/profiles", json={"ids": [1, 7]}).json()
+    assert [(p["id"], p["phone"]) for p in r] == [(1, "+998901234567")]
+    wrong = {"X-Internal-Token": "wrong"}
+    assert client.post("/internal/profiles", json={"ids": [1]}, headers=wrong).status_code == 401
+
+
+def test_profile_and_photo_need_an_account(client):
+    guest = Caller().headers()
+    assert client.put("/auth/profile", json={}, headers=guest).status_code == 401
+    assert client.delete("/auth/photo", headers=guest).status_code == 401
+    assert client.post("/auth/photo", files={"file": ("a", b"x")}, headers=guest).status_code == 401

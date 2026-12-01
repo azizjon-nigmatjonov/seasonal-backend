@@ -27,7 +27,8 @@ ROUTES = {
     "admin": "content",
     "listings": "market",
     "instructors": "community",
-    "meetups": "community",
+    "trips": "community",
+    "notifications": "community",
     "agent": "agent",
 }
 AGENT_PATHS = {"agent/chat", "agent/listing-draft", "agent/health"}
@@ -104,7 +105,9 @@ async def forward(path: str, request: Request) -> Response:
     out = Response(
         r.content,
         r.status_code,
-        headers={k: v for k in _KEEP_RESPONSE if (v := r.headers.get(k))},
+        # Answers differ per person: a cache on the way may keep only what says so.
+        headers={"cache-control": "private, no-store"}
+        | {k: v for k in _KEEP_RESPONSE if (v := r.headers.get(k))},
     )
     cookie = {"httponly": True, "samesite": "lax", "secure": s.cookie_secure, "path": "/"}
     if token := r.headers.get("x-session-token"):

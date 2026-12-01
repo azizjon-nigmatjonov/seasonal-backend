@@ -3,19 +3,17 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 from seasonal_common.caller import AdminCaller, AnyCaller, Caller, InternalOnly, UserCaller
-from seasonal_common.db import utcnow
 from seasonal_common.limits import RateLimiter
 from seasonal_common.photos import delete_photos, photo_response, save_photo
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import schemas as sc
-from .models import Availability, Instructor, Meetup, MeetupGuest, Review, database
+from .models import Availability, Instructor, Review, Trip, database
 
 Db = Annotated[Session, Depends(database.get)]
 
 instructors = APIRouter(prefix="/instructors", tags=["instructors"], dependencies=[InternalOnly])
-meetups = APIRouter(prefix="/meetups", tags=["meetups"], dependencies=[InternalOnly])
 moderation = APIRouter(
     prefix="/internal/moderation", tags=["internal"], dependencies=[InternalOnly]
 )
@@ -209,108 +207,10 @@ def verify(instructor_id: int, verified: bool, user: AdminCaller, db: Db):
     return instructor_out(i, user)
 
 
-# --- meetups ---------------------------------------------------------------------------
-
-
-def meetup_out(m: Meetup, caller: Caller) -> sc.MeetupOut:
-    joined = any(g.user_id == caller.user_id for g in m.guests)
-    inside = joined or (caller.user_id is not None and caller.user_id == m.host_id)
-    return sc.MeetupOut(
-        id=m.id,
-        host=m.host_name,
-        kind=m.kind,
-        title=m.title,
-        text=m.text,
-        resort=m.resort,
-        starts_at=m.starts_at,
-        meeting_point=m.meeting_point,
-        seats=m.seats,
-        seats_left=m.seats - len(m.guests),
-        share_uzs=m.share_uzs,
-        telegram=m.telegram if inside else None,
-        guests=[g.username for g in m.guests] if inside else [],
-        joined=joined,
-        mine=inside and not joined,
-    )
-
-
-def load_meetup(db: Session, meetup_id: int) -> Meetup:
-    m = db.get(Meetup, meetup_id)
-    if m is None or m.blocked or m.deleted or m.cancelled:
-        raise error(404, "not_found")
-    return m
-
-
-@meetups.get("", response_model=list[sc.MeetupOut])
-def list_meetups(
-    caller: AnyCaller,
-    db: Db,
-    kind: Literal["ride", "ride_together", "group_lesson", "event"] | None = None,
-    resort: str | None = None,
-    limit: Annotated[int, Query(ge=1, le=50)] = 20,
-):
-    where = [
-        Meetup.starts_at > utcnow(),
-        Meetup.blocked.is_(False),
-        Meetup.deleted.is_(False),
-        Meetup.cancelled.is_(False),
-    ]
-    if kind:
-        where.append(Meetup.kind == kind)
-    if resort:
-        where.append(Meetup.resort == resort)
-    rows = db.scalars(select(Meetup).where(*where).order_by(Meetup.starts_at).limit(limit))
-    return [meetup_out(m, caller) for m in rows]
-
-
-@meetups.post("", response_model=sc.MeetupOut, status_code=201)
-def create_meetup(data: sc.MeetupIn, user: UserCaller, db: Db):
-    create_limit.check(f"meetup:{user.user_id}")
-    if data.starts_at <= utcnow():
-        raise error(422, "starts_in_the_past")
-    m = Meetup(**data.model_dump(), host_id=user.user_id, host_name=user.username or "")
-    db.add(m)
-    db.commit()
-    db.refresh(m)
-    return meetup_out(m, user)
-
-
-@meetups.post("/{meetup_id}/join", response_model=sc.MeetupOut)
-def join(meetup_id: int, user: UserCaller, db: Db):
-    m = load_meetup(db, meetup_id)
-    if m.host_id == user.user_id:
-        raise error(409, "own_content")
-    if m.starts_at <= utcnow():
-        raise error(409, "already_started")
-    if not any(g.user_id == user.user_id for g in m.guests):
-        if len(m.guests) >= m.seats:
-            raise error(409, "no_seats")
-        m.guests.append(MeetupGuest(user_id=user.user_id, username=user.username or ""))
-        db.commit()
-    return meetup_out(m, user)
-
-
-@meetups.post("/{meetup_id}/leave", response_model=sc.MeetupOut)
-def leave(meetup_id: int, user: UserCaller, db: Db):
-    m = load_meetup(db, meetup_id)
-    m.guests = [g for g in m.guests if g.user_id != user.user_id]
-    db.commit()
-    return meetup_out(m, user)
-
-
-@meetups.delete("/{meetup_id}", status_code=204)
-def cancel(meetup_id: int, user: UserCaller, db: Db) -> None:
-    m = load_meetup(db, meetup_id)
-    if m.host_id != user.user_id:
-        raise error(403, "not_yours")
-    m.cancelled = True
-    db.commit()
-
-
 # --- moderation, called by the content service -----------------------------------------
 
-_MODELS = {"instructor": Instructor, "review": Review, "meetup": Meetup}
-Kind = Literal["instructor", "review", "meetup"]
+_MODELS = {"instructor": Instructor, "review": Review, "trip": Trip}
+Kind = Literal["instructor", "review", "trip"]
 
 
 def _load(db: Session, kind: Kind, target_id: int):
@@ -323,8 +223,9 @@ def _load(db: Session, kind: Kind, target_id: int):
 @moderation.get("/{kind}/{target_id}")
 def target(kind: Kind, target_id: int, db: Db) -> dict:
     x = _load(db, kind, target_id)
-    title = x.name if kind == "instructor" else x.title if kind == "meetup" else x.text[:120]
-    owner = x.host_id if kind == "meetup" else x.user_id
+    titles = {"instructor": "name", "trip": "meeting_point", "review": "text"}
+    title = getattr(x, titles[kind])[:120]
+    owner = x.owner_id if kind == "trip" else x.user_id
     return {
         "title": title,
         "owner_id": owner,

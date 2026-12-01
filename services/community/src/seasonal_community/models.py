@@ -75,39 +75,65 @@ class Review(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
 
-class Meetup(Base):
-    """A ride up, riding together, a shared lesson or an event."""
+class MemberStatus(enum.StrEnum):
+    asked = "asked"
+    member = "member"
+    declined = "declined"
 
-    __tablename__ = "meetups"
+
+class Trip(Base):
+    """A group going to the mountain. People ask to join, the owner decides."""
+
+    __tablename__ = "trips"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    host_id: Mapped[int] = mapped_column(Integer, index=True)
-    host_name: Mapped[str] = mapped_column(String(24))
-    kind: Mapped[str] = mapped_column(String(16), index=True)
-    title: Mapped[str] = mapped_column(String(100))
-    text: Mapped[str] = mapped_column(String(1500), default="")
+    owner_id: Mapped[int] = mapped_column(Integer, index=True)
     resort: Mapped[str] = mapped_column(String(40))
     starts_at: Mapped[datetime] = mapped_column(UTCDateTime(), index=True)
-    meeting_point: Mapped[str] = mapped_column(String(120), default="")
-    seats: Mapped[int] = mapped_column(Integer)
-    share_uzs: Mapped[int] = mapped_column(Integer, default=0)
-    telegram: Mapped[str | None] = mapped_column(String(40))
+    meeting_point: Mapped[str] = mapped_column(String(120))
+    # People in the group, the owner included.
+    size: Mapped[int] = mapped_column(Integer)
+    note: Mapped[str] = mapped_column(String(500), default="")
     cancelled: Mapped[bool] = mapped_column(Boolean, default=False)
     blocked: Mapped[bool] = mapped_column(Boolean, default=False)
     deleted: Mapped[bool] = mapped_column(Boolean, default=False)
     cleared_by_admin: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
-    guests: Mapped[list["MeetupGuest"]] = relationship(
-        cascade="all, delete-orphan", lazy="selectin"
+    people: Mapped[list["TripMember"]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin", order_by="TripMember.id"
     )
 
 
-class MeetupGuest(Base):
-    __tablename__ = "meetup_guests"
-    __table_args__ = (UniqueConstraint("meetup_id", "user_id"),)
+class TripMember(Base):
+    """Also a request (asked) and a refused one. The owner is the first member."""
+
+    __tablename__ = "trip_members"
+    __table_args__ = (UniqueConstraint("trip_id", "user_id"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    meetup_id: Mapped[int] = mapped_column(ForeignKey("meetups.id", ondelete="CASCADE"), index=True)
-    user_id: Mapped[int] = mapped_column(Integer)
+    trip_id: Mapped[int] = mapped_column(ForeignKey("trips.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(Integer, index=True)
     username: Mapped[str] = mapped_column(String(24))
+    status: Mapped[MemberStatus] = mapped_column(_enum(MemberStatus))
+    # Everybody says this about their own car. Seats for other people.
+    has_car: Mapped[bool] = mapped_column(Boolean, default=False)
+    free_seats: Mapped[int] = mapped_column(Integer, default=0)
+    message: Mapped[str] = mapped_column(String(300), default="")
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+
+
+class Notice(Base):
+    """Something a person should know: a request, an answer, a change of plan."""
+
+    __tablename__ = "notices"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(Integer, index=True)
+    kind: Mapped[str] = mapped_column(String(16))
+    trip_id: Mapped[int] = mapped_column(ForeignKey("trips.id", ondelete="CASCADE"), index=True)
+    actor: Mapped[str] = mapped_column(String(24))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    read_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+
+    trip: Mapped[Trip] = relationship(lazy="joined")

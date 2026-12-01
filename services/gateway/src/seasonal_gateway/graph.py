@@ -136,18 +136,18 @@ class InstructorPage:
 
 
 @strawberry.type
-class Meetup:
+class Trip:
+    """A group going to the mountain. Names of people stay on the website."""
+
     id: int
-    host: str
-    kind: str
-    title: str
-    text: str
     resort: str
     starts_at: str
     meeting_point: str
-    seats: int
-    seats_left: int
-    share_uzs: int
+    size: int
+    people: int
+    cars: int
+    free_seats: int
+    note: str
 
 
 @strawberry.type
@@ -203,7 +203,7 @@ class MountainToday:
     """What somebody asks before leaving home."""
 
     alerts: list[Alert]
-    meetups: list[Meetup]
+    trips: list[Trip]
     news: list[Article]
     resort: JSON
 
@@ -212,15 +212,15 @@ class MountainToday:
 class Query:
     @strawberry.field
     async def mountain_today(self, info: Info, resort: str = "amirsoy") -> MountainToday:
-        alerts, meetups, news, facts = await asyncio.gather(
+        alerts, trips, news, facts = await asyncio.gather(
             get(info, "content", "/alerts", resort=resort),
-            get(info, "community", "/meetups", resort=resort, limit=5),
+            get(info, "community", "/trips", resort=resort, limit=5),
             get(info, "content", "/articles", category="news", limit=5),
             get(info, "content", f"/guide/resorts/{resort}"),
         )
         return MountainToday(
             alerts=build_all(Alert, alerts),
-            meetups=build_all(Meetup, meetups),
+            trips=build_all(Trip, trips),
             news=build_all(Article, (news or {}).get("items")),
             resort=facts,
         )
@@ -338,11 +338,9 @@ class Query:
         return InstructorPage(total=page["total"], items=build_all(Instructor, page["items"]))
 
     @strawberry.field
-    async def meetups(
-        self, info: Info, kind: str | None = None, resort: str | None = None, limit: int = 8
-    ) -> list[Meetup]:
-        rows = await get(info, "community", "/meetups", kind=kind, resort=resort, limit=cap(limit))
-        return build_all(Meetup, rows)
+    async def trips(self, info: Info, resort: str | None = None, limit: int = 8) -> list[Trip]:
+        rows = await get(info, "community", "/trips", resort=resort, limit=cap(limit))
+        return build_all(Trip, rows)
 
 
 async def context(request: Request) -> dict:

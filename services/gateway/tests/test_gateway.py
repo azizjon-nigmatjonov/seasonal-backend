@@ -256,3 +256,7 @@ def test_the_edge_address_is_ignored_without_the_token(client, seen):
 def test_a_photo_sets_no_cookie(client):
     assert "set-cookie" not in client.get("/api/listings/photos/abc123.webp").headers
     assert "set-cookie" in client.get("/api/articles").headers
+
+
+def test_answers_are_not_for_shared_caches(client):
+    assert client.get("/api/articles").headers["cache-control"] == "private, no-store"

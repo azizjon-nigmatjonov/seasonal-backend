@@ -1,33 +1,15 @@
-import re
 from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import AfterValidator, AwareDatetime, BaseModel, Field
+from seasonal_common.contacts import telegram_name, uz_phone
 
 Discipline = Literal["ski", "snowboard"]
 Language = Literal["uz", "ru", "en"]
 
 
-def _phone(v: str) -> str:
-    digits = re.sub(r"\D", "", v)
-    if len(digits) == 9:
-        digits = "998" + digits
-    if not re.fullmatch(r"998\d{9}", digits):
-        raise ValueError("an Uzbek phone number, like +998 90 123 45 67")
-    return "+" + digits
-
-
-def _telegram(v: str | None) -> str | None:
-    if not v:
-        return None
-    v = v.strip().removeprefix("https://t.me/").lstrip("@")
-    if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{4,31}", v):
-        raise ValueError("a Telegram username")
-    return v
-
-
-Phone = Annotated[str, AfterValidator(_phone)]
-Telegram = Annotated[str | None, AfterValidator(_telegram)]
+Phone = Annotated[str, AfterValidator(uz_phone)]
+Telegram = Annotated[str | None, AfterValidator(telegram_name)]
 Price = Annotated[int, Field(ge=10_000, le=50_000_000)]
 
 
@@ -100,32 +82,78 @@ class ReviewOut(BaseModel):
     created_at: datetime
 
 
-class MeetupIn(BaseModel):
-    kind: Literal["ride", "ride_together", "group_lesson", "event"]
-    title: str = Field(min_length=3, max_length=100)
-    text: str = Field(default="", max_length=1500)
-    resort: str = Field(default="amirsoy", max_length=40)
+class CarIn(BaseModel):
+    has_car: bool = False
+    free_seats: int = Field(default=0, ge=0, le=8)
+
+
+class AskIn(CarIn):
+    message: str = Field(default="", max_length=300)
+
+
+class TripPatch(BaseModel):
     starts_at: AwareDatetime
-    meeting_point: str = Field(default="", max_length=120)
-    seats: int = Field(ge=1, le=60)
-    share_uzs: int = Field(default=0, ge=0, le=5_000_000)
-    telegram: Telegram = None
+    meeting_point: str = Field(min_length=2, max_length=120)
+    size: int = Field(ge=2, le=30)
+    note: str = Field(default="", max_length=500)
 
 
-class MeetupOut(BaseModel):
+class TripIn(TripPatch, CarIn):
+    resort: Literal["amirsoy"] = "amirsoy"
+
+
+class PersonOut(BaseModel):
+    """One person of a group, with what the caller may see."""
+
+    user_id: int
+    username: str
+    owner: bool
+    me: bool
+    has_car: bool
+    free_seats: int
+    message: str
+    photo: str | None = None
+    ski_years: int | None = None
+    snowboard_years: int | None = None
+    hobbies: str | None = None
+    phone: str | None = None
+    telegram: str | None = None
+
+
+class TripOut(BaseModel):
     id: int
-    host: str
-    kind: str
-    title: str
-    text: str
     resort: str
     starts_at: datetime
     meeting_point: str
-    seats: int
-    seats_left: int
-    share_uzs: int
-    # Only people who joined see the contact and the other names.
-    telegram: str | None
-    guests: list[str]
-    joined: bool
-    mine: bool
+    size: int
+    people: int
+    cars: int
+    free_seats: int
+    # People who have no seat in any of the group's cars.
+    need_seats: int
+    note: str
+    my_status: Literal["owner", "member", "asked", "declined"] | None
+    # Names are for people with an account.
+    owner: str | None
+    members: list[PersonOut]
+    # For the owner.
+    requests_count: int
+    requests: list[PersonOut]
+
+
+class NoticeOut(BaseModel):
+    id: int
+    kind: str
+    trip_id: int
+    actor: str
+    starts_at: datetime
+    meeting_point: str
+    created_at: datetime
+    read: bool
+    # False: the trip is gone, so there is nothing to open.
+    open: bool
+
+
+class NoticesOut(BaseModel):
+    unread: int
+    items: list[NoticeOut]

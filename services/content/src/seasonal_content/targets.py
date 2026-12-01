@@ -9,11 +9,11 @@ from sqlalchemy.orm import Session
 
 from .models import Alert, AlertStatus, Article, ArticleStatus, Comment
 
-TARGET_TYPES = ("article", "alert", "comment", "listing", "instructor", "meetup", "review")
+TARGET_TYPES = ("article", "alert", "comment", "listing", "instructor", "trip", "review")
 _REMOTE = {
     "listing": "market_url",
     "instructor": "community_url",
-    "meetup": "community_url",
+    "trip": "community_url",
     "review": "community_url",
 }
 
