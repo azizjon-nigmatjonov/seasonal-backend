@@ -1,0 +1,202 @@
+[
+ {
+  "resort": "amirsoy",
+  "number": 1,
+  "name": "Oscar",
+  "level": "green",
+  "length_m": 913,
+  "drop_m": 42,
+  "gradient_pct": 5,
+  "desc": {
+   "uz": "Markaziy maydon yonidagi yotiq trassa, quyosh botishi yaxshi ko‘rinadi.",
+   "ru": "Пологая трасса у центральной зоны, отсюда хорошо виден закат.",
+   "en": "A flat trail past the main facilities, good for photos at sunset."
+  },
+  "note": "The resort's website marks it blue, the printed map marks it green.",
+  "sources": [
+   "https://www.amirsoy.com/img/doc/Map_En.png",
+   "https://www.amirsoy.com/en/lifts-slopes.html"
+  ],
+  "checked": "2026-11-30"
+ },
+ {
+  "resort": "amirsoy",
+  "number": 2,
+  "name": "Oscar Lane A",
+  "level": "green",
+  "length_m": 1527,
+  "drop_m": 48,
+  "gradient_pct": 3,
+  "desc": {
+   "uz": "Uzun va juda yotiq: burilishni mashq qilish uchun.",
+   "ru": "Длинная и очень пологая: учиться поворотам.",
+   "en": "Long and very flat: good for learning turns."
+  },
+  "note": null,
+  "sources": [
+   "https://www.amirsoy.com/img/doc/Map_En.png",
+   "https://www.amirsoy.com/en/lifts-slopes.html"
+  ],
+  "checked": "2026-11-30"
+ },
+ {
+  "resort": "amirsoy",
+  "number": 3,
+  "name": "Oscar Lane B",
+  "level": "green",
+  "length_m": 194,
+  "drop_m": 42,
+  "gradient_pct": 22,
+  "desc": {
+   "uz": "Qisqa o‘quv trassasi.",
+   "ru": "Короткая учебная трасса.",
+   "en": "A short practice lane."
+  },
+  "note": null,
+  "sources": [
+   "https://www.amirsoy.com/img/doc/Map_En.png",
+   "https://www.amirsoy.com/en/lifts-slopes.html"
+  ],
+  "checked": "2026-11-30"
+ },
+ {
+  "resort": "amirsoy",
+  "number": 4,
+  "name": "Oscar Lane C",
+  "level": "green",
+  "length_m": 227,
+  "drop_m": 48,
+  "gradient_pct": 21,
+  "desc": {
+   "uz": "Qisqa o‘quv trassasi.",
+   "ru": "Короткая учебная трасса.",
+   "en": "A short practice lane."
+  },
+  "note": "The map gives 227 m for C and 279 m for D; the website gives them the other way round.",
+  "sources": [
+   "https://www.amirsoy.com/img/doc/Map_En.png",
+   "https://www.amirsoy.com/en/lifts-slopes.html"
+  ],
+  "checked": "2026-11-30"
+ },
+ {
+  "resort": "amirsoy",
+  "number": 5,
+  "name": "Oscar Lane D",
+  "level": "green",
+  "length_m": 279,
+  "drop_m": 46,
+  "gradient_pct": 16,
+  "desc": {
+   "uz": "Qisqa o‘quv trassasi.",
+   "ru": "Короткая учебная трасса.",
+   "en": "A short practice lane."
+  },
+  "note": "The map gives 227 m for C and 279 m for D; the website gives them the other way round.",
+  "sources": [
+   "https://www.amirsoy.com/img/doc/Map_En.png",
+   "https://www.amirsoy.com/en/lifts-slopes.html"
+  ],
+  "checked": "2026-11-30"
+ },
+ {
+  "resort": "amirsoy",
+  "number": 6,
+  "name": "Papa",
+  "level": "blue",
+  "length_m": 3550,
+  "drop_m": 637,
+  "gradient_pct": 18,
+  "desc": {
+   "uz": "Eng uzun trassa: cho‘qqidan pastgacha, avvalgi texnik yo‘l. Tepadan birinchi tushish uchun.",
+   "ru": "Самая длинная: от вершины вниз по бывшей технической дороге. Для первого спуска сверху.",
+   "en": "The longest trail, from the summit down the old service road. The usual first run from the top."
+  },
+  "note": null,
+  "sources": [
+   "https://www.amirsoy.com/img/doc/Map_En.png",
+   "https://www.amirsoy.com/en/lifts-slopes.html"
+  ],
+  "checked": "2026-11-30"
+ },
+ {
+  "resort": "amirsoy",
+  "number": 7,
+  "name": "Bravo",
+  "level": "red",
+  "length_m": 2869,
+  "drop_m": 582,
+  "gradient_pct": 20,
+  "desc": {
+   "uz": "Qoyalar va archalar orasidan o‘tadi.",
+   "ru": "Проложена среди скал и можжевельника.",
+   "en": "Runs between rocks and junipers."
+  },
+  "note": null,
+  "sources": [
+   "https://www.amirsoy.com/img/doc/Map_En.png",
+   "https://www.amirsoy.com/en/lifts-slopes.html"
+  ],
+  "checked": "2026-11-30"
+ },
+ {
+  "resort": "amirsoy",
+  "number": 8,
+  "name": "Alfa",
+  "level": "red",
+  "length_m": 1923,
+  "drop_m": 407,
+  "gradient_pct": 21,
+  "desc": {
+   "uz": "Kurortning birinchi trassasi.",
+   "ru": "Самая первая трасса курорта.",
+   "en": "The resort's very first trail."
+  },
+  "note": null,
+  "sources": [
+   "https://www.amirsoy.com/img/doc/Map_En.png",
+   "https://www.amirsoy.com/en/lifts-slopes.html"
+  ],
+  "checked": "2026-11-30"
+ },
+ {
+  "resort": "amirsoy",
+  "number": 9,
+  "name": "Tango",
+  "level": "red",
+  "length_m": 860,
+  "drop_m": 342,
+  "gradient_pct": 40,
+  "desc": {
+   "uz": "Qisqa, lekin eng tik trassa.",
+   "ru": "Короткая, но самая крутая.",
+   "en": "Short, and the steepest of all."
+  },
+  "note": "The resort's website marks it blue, the printed map marks it red. By length and drop it is the steepest, about 40%.",
+  "sources": [
+   "https://www.amirsoy.com/img/doc/Map_En.png",
+   "https://www.amirsoy.com/en/lifts-slopes.html"
+  ],
+  "checked": "2026-11-30"
+ },
+ {
+  "resort": "amirsoy",
+  "number": 10,
+  "name": "Charlie",
+  "level": "red",
+  "length_m": 3353,
+  "drop_m": 608,
+  "gradient_pct": 18,
+  "desc": {
+   "uz": "Tizma bo‘ylab cho‘qqidan o‘rindiqli ko‘targichgacha, eng olis va uzunlaridan biri.",
+   "ru": "По гребню от вершины до нижней станции кресельного подъёмника, одна из самых длинных.",
+   "en": "Along the ridge from the summit to the bottom of the chairlift, one of the longest and most remote."
+  },
+  "note": null,
+  "sources": [
+   "https://www.amirsoy.com/img/doc/Map_En.png",
+   "https://www.amirsoy.com/en/lifts-slopes.html"
+  ],
+  "checked": "2026-11-30"
+ }
+]

@@ -1,0 +1,20 @@
+[project]
+name = "seasonal-common"
+version = "0.1.0"
+description = "What every Seasonal service shares: settings, SQLite, caller identity, migrations"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "sqlalchemy>=2.0.36",
+  "alembic>=1.14",
+  "pydantic-settings>=2.6",
+  "httpx>=0.28",
+  "pyjwt>=2.10",
+  "tzdata>=2024.2",
+]
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+[tool.setuptools.packages.find]
+where = ["src"]

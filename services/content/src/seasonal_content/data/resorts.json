@@ -1,0 +1,49 @@
+[
+  {
+    "slug": "amirsoy",
+    "name": "Amirsoy",
+    "distance_km": 65,
+    "bottom_m": 1630,
+    "top_m": 2290,
+    "trails_km": 15,
+    "phone": "+998712002290",
+    "email": "info@amirsoy.com",
+    "website": "https://www.amirsoy.com",
+    "webcams": "https://www.amirsoy.com/en/webcams.html",
+    "tickets": "https://tickets.amirsoy.com/en/",
+    "transfer_phone": "+998951775599",
+    "hours": {
+      "riders": "08:00-16:00",
+      "walkers": "08:00-17:00",
+      "note": "The ski-pass page says 08:00, the lifts page says 09:00. Call before an early start."
+    },
+    "lifts": [
+      {"name": "Amirsoy Express", "type": "gondola"},
+      {"name": "Prima", "type": "gondola"},
+      {"name": "Chalet Express", "type": "chairlift", "length_m": 686},
+      {"name": "Beginners", "type": "conveyor", "length_m": 120}
+    ],
+    "getting_there": {
+      "uz": "Mashinada: Toshkent – G‘azalkent, keyin G‘alvasoy orqali Chimyon tomonga. Marshrut taksi: “Buyuk ipak yo‘li” metrosidan G‘azalkentgacha, u yerdan taksi.",
+      "ru": "На машине: Ташкент – Газалкент, затем через Галвасай в сторону Чимгана. Маршрутка от метро «Буюк ипак йули» до Газалкента, дальше такси.",
+      "en": "By car: Tashkent to Gazalkent, then through Galvasay towards Chimgan. By minibus from Buyuk Ipak Yuli metro to Gazalkent, then a taxi."
+    },
+    "sources": ["https://www.amirsoy.com/en/about-us.html", "https://www.amirsoy.com/en/lifts-slopes.html", "https://www.amirsoy.com/en/skipass.html"],
+    "checked": "2026-11-30"
+  },
+  {
+    "slug": "chimgan",
+    "name": "Chimgan",
+    "distance_km": 80,
+    "note": "Old Soviet-era resort, pay per ride, no website. Prices only on site.",
+    "sources": ["https://uzum.uz/media/kak-sekonomit-na-poezdke-na-gornolyzhnyj-kurort-lajfhaki-ot-rajderov"],
+    "checked": "2026-11-30"
+  },
+  {
+    "slug": "beldersay",
+    "name": "Beldersay",
+    "note": "Sources disagree on whether the lift runs this season. Not confirmed.",
+    "sources": ["https://uzum.uz/media/kak-sekonomit-na-poezdke-na-gornolyzhnyj-kurort-lajfhaki-ot-rajderov", "https://www.shipownik.uz/"],
+    "checked": "2026-11-30"
+  }
+]

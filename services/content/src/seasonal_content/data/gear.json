@@ -1,0 +1,225 @@
+[
+ {
+  "slug": "board-or-skis",
+  "name": {
+   "en": "Skis or snowboard",
+   "uz": "Chang‘i yoki snoubord",
+   "ru": "Лыжи или сноуборд"
+  },
+  "for": [
+   "ski",
+   "snowboard"
+  ],
+  "need": "must",
+  "how": "rent",
+  "tip": "Beginners: skis to the chin, a board between chin and nose. Rent first, buy after 4 or 5 days."
+ },
+ {
+  "slug": "boots",
+  "name": {
+   "en": "Boots",
+   "uz": "Botinka",
+   "ru": "Ботинки"
+  },
+  "for": [
+   "ski",
+   "snowboard"
+  ],
+  "need": "must",
+  "how": "rent",
+  "tip": "The piece that decides your day. Snug heel, toes just touch; one thin sock."
+ },
+ {
+  "slug": "bindings",
+  "name": {
+   "en": "Bindings",
+   "uz": "Mahkamlagich",
+   "ru": "Крепления"
+  },
+  "for": [
+   "ski",
+   "snowboard"
+  ],
+  "need": "must",
+  "how": "rent",
+  "tip": "Ski bindings must be set to your weight. Ask the rental to do it in front of you."
+ },
+ {
+  "slug": "poles",
+  "name": {
+   "en": "Poles",
+   "uz": "Tayoqlar",
+   "ru": "Палки"
+  },
+  "for": [
+   "ski"
+  ],
+  "need": "must",
+  "how": "rent",
+  "tip": "Elbow at a right angle when you hold the pole upside down under the basket."
+ },
+ {
+  "slug": "helmet",
+  "name": {
+   "en": "Helmet",
+   "uz": "Shlem",
+   "ru": "Шлем"
+  },
+  "for": [
+   "ski",
+   "snowboard"
+  ],
+  "need": "must",
+  "how": "rent",
+  "tip": "Always. Should not move when you shake your head."
+ },
+ {
+  "slug": "goggles",
+  "name": {
+   "en": "Goggles",
+   "uz": "Niqob-ko‘zoynak",
+   "ru": "Маска"
+  },
+  "for": [
+   "ski",
+   "snowboard"
+  ],
+  "need": "must",
+  "how": "buy",
+  "tip": "Snow is bright and flat light is dangerous. Sunglasses fall off."
+ },
+ {
+  "slug": "jacket",
+  "name": {
+   "en": "Waterproof jacket",
+   "uz": "Suv o‘tkazmaydigan kurtka",
+   "ru": "Мембранная куртка"
+  },
+  "for": [
+   "ski",
+   "snowboard"
+  ],
+  "need": "must",
+  "how": "rent",
+  "tip": "10 000 mm membrane or more. A city down jacket gets wet and cold."
+ },
+ {
+  "slug": "pants",
+  "name": {
+   "en": "Waterproof pants",
+   "uz": "Suv o‘tkazmaydigan shim",
+   "ru": "Мембранные штаны"
+  },
+  "for": [
+   "ski",
+   "snowboard"
+  ],
+  "need": "must",
+  "how": "rent",
+  "tip": "Beginners sit on the snow a lot. Not jeans."
+ },
+ {
+  "slug": "base",
+  "name": {
+   "en": "Thermal base layer",
+   "uz": "Termo kiyim",
+   "ru": "Термобельё"
+  },
+  "for": [
+   "ski",
+   "snowboard"
+  ],
+  "need": "must",
+  "how": "buy",
+  "tip": "Synthetic or wool. Cotton holds sweat and cools you."
+ },
+ {
+  "slug": "mid",
+  "name": {
+   "en": "Fleece",
+   "uz": "Flis",
+   "ru": "Флис"
+  },
+  "for": [
+   "ski",
+   "snowboard"
+  ],
+  "need": "should",
+  "how": "own",
+  "tip": "The middle layer. Take it off when you get hot."
+ },
+ {
+  "slug": "gloves",
+  "name": {
+   "en": "Waterproof gloves",
+   "uz": "Suv o‘tkazmaydigan qo‘lqop",
+   "ru": "Непромокаемые перчатки"
+  },
+  "for": [
+   "ski",
+   "snowboard"
+  ],
+  "need": "must",
+  "how": "buy",
+  "tip": "Rentals rarely have them. Snowboarders: mittens with wrist support."
+ },
+ {
+  "slug": "socks",
+  "name": {
+   "en": "Ski socks",
+   "uz": "Chang‘i paypog‘i",
+   "ru": "Горнолыжные носки"
+  },
+  "for": [
+   "ski",
+   "snowboard"
+  ],
+  "need": "must",
+  "how": "buy",
+  "tip": "One tall thin pair. Two pairs make boots hurt."
+ },
+ {
+  "slug": "protection",
+  "name": {
+   "en": "Wrist guards and padded shorts",
+   "uz": "Bilak va son himoyasi",
+   "ru": "Защита запястий и шорты"
+  },
+  "for": [
+   "snowboard"
+  ],
+  "need": "should",
+  "how": "rent",
+  "tip": "Most first-day snowboard injuries are wrists and tailbone."
+ },
+ {
+  "slug": "sunscreen",
+  "name": {
+   "en": "Sunscreen SPF 50",
+   "uz": "Quyosh kremi SPF 50",
+   "ru": "Крем SPF 50"
+  },
+  "for": [
+   "ski",
+   "snowboard"
+  ],
+  "need": "must",
+  "how": "buy",
+  "tip": "At 2 290 m with snow under you, you burn in an hour."
+ },
+ {
+  "slug": "id",
+  "name": {
+   "en": "Passport or ID card",
+   "uz": "Pasport yoki ID karta",
+   "ru": "Паспорт или ID"
+  },
+  "for": [
+   "ski",
+   "snowboard"
+  ],
+  "need": "must",
+  "how": "own",
+  "tip": "The resort rents gear only with an ID."
+ }
+]

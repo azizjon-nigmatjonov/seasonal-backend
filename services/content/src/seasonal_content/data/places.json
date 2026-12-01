@@ -1,0 +1,129 @@
+[
+ {
+  "slug": "amirsoy-rental",
+  "name": "Amirsoy Rental",
+  "kinds": [
+   "rent",
+   "repair"
+  ],
+  "where": "Amirsoy, MFC building",
+  "area": "resort",
+  "phone": "+998712002290",
+  "telegram": "amirsoy_info",
+  "instagram": "amirsoyresort",
+  "about": "About 650 sets, Head and Rossignol, adults and children. Helmets and clothes too. Bring an ID. Workshop on site.",
+  "sources": [
+   "https://www.amirsoy.com/en/rentals.html"
+  ],
+  "checked": "2026-11-30"
+ },
+ {
+  "slug": "rider-galvasay",
+  "name": "RIDER Galvasay",
+  "kinds": [
+   "rent",
+   "repair"
+  ],
+  "where": "Galvasay, on the road to Amirsoy",
+  "area": "road",
+  "phone": "+998977603236",
+  "telegram": "rentalrider",
+  "instagram": "rentalrider",
+  "about": "Rental and repair on the way up. Riders say Galvasay points cost about half of the resort's price, with older gear.",
+  "sources": [
+   "https://rider.uz/",
+   "https://t.me/rentalrider",
+   "https://uzum.uz/media/kak-sekonomit-na-poezdke-na-gornolyzhnyj-kurort-lajfhaki-ot-rajderov"
+  ],
+  "checked": "2026-11-30"
+ },
+ {
+  "slug": "rider-shop",
+  "name": "RIDER Shop",
+  "kinds": [
+   "buy",
+   "repair"
+  ],
+  "where": "Tashkent, TSUM, 17 Islam Karimov St; also Yashnabad metro",
+  "area": "tashkent",
+  "phone": "+998977603236",
+  "telegram": "veloshoprider1",
+  "instagram": "ridershopservice",
+  "hours": "09:00-20:00",
+  "about": "Skis, snowboards, clothes and a workshop.",
+  "sources": [
+   "https://rider.uz/",
+   "https://www.goldenpages.uz/rubrics/?Id=3934"
+  ],
+  "checked": "2026-11-30"
+ },
+ {
+  "slug": "slab",
+  "name": "SLAB",
+  "kinds": [
+   "buy",
+   "rent"
+  ],
+  "where": "Tashkent, Yunusabad-4, 1",
+  "area": "tashkent",
+  "telegram": "slabfmly",
+  "instagram": "slabfmly",
+  "hours": "10:00-20:00",
+  "about": "Snowboards, skis, clothes for adults and children.",
+  "sources": [
+   "https://t.me/slabfmly",
+   "https://www.goldenpages.uz/rubrics/?Id=3934"
+  ],
+  "checked": "2026-11-30"
+ },
+ {
+  "slug": "oleni-rent",
+  "name": "OLENI RENT",
+  "kinds": [
+   "rent"
+  ],
+  "where": "Tashkent",
+  "area": "tashkent",
+  "telegram": "olenirent",
+  "website": "https://oleni.rent",
+  "about": "Snowboards, boots, clothes and protection; booking online.",
+  "sources": [
+   "https://www.weproject.media/articles/detail/5-mest-v-tashkente-dlya-arendy-i-pokupki-gornolyzhnogo-inventarya/"
+  ],
+  "checked": "2026-11-30"
+ },
+ {
+  "slug": "shipownik",
+  "name": "shiPOWnik Outdoor Center",
+  "kinds": [
+   "buy",
+   "repair"
+  ],
+  "where": "Tashkent, 3rd Mironshoh lane, 18",
+  "area": "tashkent",
+  "telegram": "shipownik_service",
+  "instagram": "shipownik.uz",
+  "website": "https://www.shipownik.uz",
+  "hours": "Mon-Sat 10:00-19:00",
+  "about": "Freeride community with a workshop, school and tours.",
+  "sources": [
+   "https://www.shipownik.uz/"
+  ],
+  "checked": "2026-11-30"
+ },
+ {
+  "slug": "olx",
+  "name": "OLX: skis and snowboards",
+  "kinds": [
+   "buy"
+  ],
+  "where": "Online",
+  "area": "online",
+  "website": "https://www.olx.uz/hobbi-otdyh-i-sport/sport-otdyh/lyzhi-snoubordy/",
+  "about": "Used gear from private sellers. Check edges, base and binding screws before paying.",
+  "sources": [
+   "https://www.olx.uz/hobbi-otdyh-i-sport/sport-otdyh/lyzhi-snoubordy/"
+  ],
+  "checked": "2026-11-30"
+ }
+]

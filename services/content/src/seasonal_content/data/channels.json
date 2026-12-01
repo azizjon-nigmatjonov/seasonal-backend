@@ -1,0 +1,152 @@
+[
+ {
+  "network": "telegram",
+  "handle": "amirsoy_resort",
+  "name": "Amirsoy Resort LIVE",
+  "type": "channel",
+  "members": 9170,
+  "about": "Official: slope photos, prices, closures",
+  "url": "https://t.me/amirsoy_resort",
+  "checked": "2026-11-30"
+ },
+ {
+  "network": "telegram",
+  "handle": "amirsoy_info",
+  "name": "AMIRSOY",
+  "type": "contact",
+  "members": null,
+  "about": "Official sales contact, 08:00-20:00",
+  "url": "https://t.me/amirsoy_info",
+  "checked": "2026-11-30"
+ },
+ {
+  "network": "telegram",
+  "handle": "chat_shiPOWnik",
+  "name": "shiPOWnik chat",
+  "type": "chat",
+  "members": 4916,
+  "about": "Riders: used gear, rides, advice",
+  "url": "https://t.me/chat_shiPOWnik",
+  "checked": "2026-11-30"
+ },
+ {
+  "network": "telegram",
+  "handle": "shiPOWnik_uz",
+  "name": "shiPOWnik",
+  "type": "channel",
+  "members": 1802,
+  "about": "Freeride community news and app",
+  "url": "https://t.me/shiPOWnik_uz",
+  "checked": "2026-11-30"
+ },
+ {
+  "network": "telegram",
+  "handle": "snowriders",
+  "name": "Snowriders",
+  "type": "chat",
+  "members": 2704,
+  "about": "Skiers and snowboarders, trips from Tashkent",
+  "url": "https://t.me/snowriders",
+  "checked": "2026-11-30"
+ },
+ {
+  "network": "telegram",
+  "handle": "trekkingclubnews",
+  "name": "TrekkingClub",
+  "type": "channel",
+  "members": 10052,
+  "about": "Trip schedule, minibuses to the mountains",
+  "url": "https://t.me/trekkingclubnews",
+  "checked": "2026-11-30"
+ },
+ {
+  "network": "telegram",
+  "handle": "hikinguz",
+  "name": "Gornyashka.uz",
+  "type": "chat",
+  "members": 1938,
+  "about": "Non-commercial hikes; freeride company",
+  "url": "https://t.me/hikinguz",
+  "checked": "2026-11-30"
+ },
+ {
+  "network": "telegram",
+  "handle": "slabfmly",
+  "name": "SLAB",
+  "type": "channel",
+  "members": 2981,
+  "about": "Shop: new gear and discounts",
+  "url": "https://t.me/slabfmly",
+  "checked": "2026-11-30"
+ },
+ {
+  "network": "telegram",
+  "handle": "shipownik_taxi_bot",
+  "name": "shiPOWnik TAXI",
+  "type": "bot",
+  "members": null,
+  "about": "Shared rides and transfers",
+  "url": "https://t.me/shipownik_taxi_bot",
+  "checked": "2026-11-30"
+ },
+ {
+  "network": "telegram",
+  "handle": "taxivgory",
+  "name": "Taxi to the mountains",
+  "type": "chat",
+  "members": 37,
+  "about": "Small, little activity",
+  "url": "https://t.me/taxivgory",
+  "checked": "2026-11-30"
+ },
+ {
+  "network": "instagram",
+  "handle": "amirsoyresort",
+  "name": "Amirsoy Resort",
+  "type": "account",
+  "members": 135000,
+  "about": "Official",
+  "url": "https://www.instagram.com/amirsoyresort/",
+  "checked": "2026-11-30"
+ },
+ {
+  "network": "instagram",
+  "handle": "shipownik.uz",
+  "name": "shiPOWnik",
+  "type": "account",
+  "members": 3611,
+  "about": "Freeride community",
+  "url": "https://www.instagram.com/shipownik.uz/",
+  "checked": "2026-11-30"
+ },
+ {
+  "network": "instagram",
+  "handle": "slabfmly",
+  "name": "SLAB",
+  "type": "account",
+  "members": 12500,
+  "about": "Shop",
+  "url": "https://www.instagram.com/slabfmly/",
+  "checked": "2026-11-30"
+ },
+ {
+  "network": "instagram",
+  "handle": "ridershopservice",
+  "name": "RIDER",
+  "type": "account",
+  "members": 23900,
+  "about": "Shop and service",
+  "url": "https://www.instagram.com/ridershopservice/",
+  "checked": "2026-11-30"
+ },
+ {
+  "network": "instagram",
+  "handle": "rentalrider",
+  "name": "Rental Rider",
+  "type": "account",
+  "members": 1054,
+  "about": "Rental",
+  "url": "https://www.instagram.com/rentalrider/",
+  "checked": "2026-11-30"
+ }
+]

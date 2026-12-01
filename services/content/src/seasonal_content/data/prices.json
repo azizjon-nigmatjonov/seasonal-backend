@@ -1,0 +1,121 @@
+{
+ "amirsoy": {
+  "currency": "UZS",
+  "season": "2025/26",
+  "warning": "2026/27 prices are not confirmed yet. Check the resort before you go.",
+  "ski_pass": {
+   "all_trails_day_adult": {
+    "weekday": 320000,
+    "weekend": 390000
+   },
+   "all_trails_half_day_adult": {
+    "weekday": 240000,
+    "weekend": 290000
+   },
+   "training_day_adult": {
+    "weekday": 190000,
+    "weekend": 250000
+   },
+   "training_half_day_adult": {
+    "weekday": 165000,
+    "weekend": 195000
+   },
+   "all_trails_day_child_7_14": {
+    "weekday": 160000,
+    "weekend": 190000
+   },
+   "training_day_child_7_14": {
+    "weekday": 100000,
+    "weekend": 130000
+   }
+  },
+  "rental_adult": {
+   "full_set": {
+    "weekday": 345000,
+    "weekend": 425000
+   },
+   "ski_or_snowboard": {
+    "weekday": 150000,
+    "weekend": 170000
+   },
+   "boots": {
+    "weekday": 75000,
+    "weekend": 100000
+   },
+   "jacket": {
+    "weekday": 65000,
+    "weekend": 85000
+   },
+   "pants": {
+    "weekday": 65000,
+    "weekend": 85000
+   },
+   "helmet": {
+    "weekday": 50000,
+    "weekend": 50000
+   }
+  },
+  "rental_child": {
+   "full_set": {
+    "weekday": 200000,
+    "weekend": 225000
+   },
+   "ski_or_snowboard": {
+    "weekday": 80000,
+    "weekend": 90000
+   },
+   "boots": {
+    "weekday": 40000,
+    "weekend": 50000
+   },
+   "helmet": {
+    "weekday": 25000,
+    "weekend": 25000
+   }
+  },
+  "ski_academy": {
+   "private_1h_16_17": {
+    "weekday": 500000,
+    "weekend": 700000
+   },
+   "private_2h": {
+    "weekday": 700000,
+    "weekend": 900000
+   },
+   "private_4h": {
+    "weekday": 1300000,
+    "weekend": 1700000
+   },
+   "private_6h": {
+    "weekday": 1700000,
+    "weekend": 2300000
+   },
+   "group_2h_per_person": {
+    "weekday": 400000,
+    "weekend": 600000
+   },
+   "group_4h_per_person": {
+    "weekday": 700000,
+    "weekend": 1100000
+   },
+   "child_3_5_private_1h": {
+    "weekday": 250000,
+    "weekend": 300000
+   }
+  },
+  "parking": {
+   "lower": 0,
+   "upper_day": {
+    "weekday": 150000,
+    "weekend": 200000
+   }
+  },
+  "sources": [
+   "https://www.amirsoy.com/en/rentals.html",
+   "https://www.amirsoy.com/en/ski-academy.html",
+   "https://www.amirsoy.com/en/skipass.html",
+   "https://www.weproject.media/articles/detail/gornolyzhnyy-kurort-amirsoy-grafik-raboty-i-stoimost-poseshcheniya/"
+  ],
+  "checked": "2026-11-30"
+ }
+}
