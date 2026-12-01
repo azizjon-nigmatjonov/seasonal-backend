@@ -134,3 +134,26 @@ def test_moderation(client):
     assert r.json()["detail"] == "blocked"  # the owner can't unblock it
     client.post("/internal/moderation/listing/1/restore")
     assert client.get("/listings").json()["total"] == 1
+
+
+def upload(client, uid=1):
+    buf = io.BytesIO()
+    Image.new("RGB", (40, 30), "red").save(buf, "PNG")
+    files = {"file": ("a.png", buf.getvalue())}
+    r = client.post("/listings/1/photos", files=files, headers=user(uid))
+    return r.json()["photos"][-1].removeprefix("/api")
+
+
+def test_a_photo_goes_when_its_listing_is_blocked_or_deleted(client):
+    sell(client)
+    url = upload(client)
+    assert client.get(url).status_code == 200
+    client.post("/internal/moderation/listing/1/block")
+    assert client.get(url).status_code == 404
+    client.post("/internal/moderation/listing/1/restore")
+    assert client.get(url).status_code == 200
+    assert client.delete("/listings/1", headers=user(1)).status_code == 204
+    assert client.get(url).status_code == 404
+    from seasonal_common.photos import photo_dir
+
+    assert not (photo_dir("market") / url.rsplit("/", 1)[1]).exists()

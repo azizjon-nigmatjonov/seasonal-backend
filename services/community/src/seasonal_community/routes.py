@@ -5,7 +5,7 @@ from fastapi.responses import FileResponse
 from seasonal_common.caller import AdminCaller, AnyCaller, Caller, InternalOnly, UserCaller
 from seasonal_common.db import utcnow
 from seasonal_common.limits import RateLimiter
-from seasonal_common.photos import photo_dir, save_photo
+from seasonal_common.photos import delete_photos, photo_response, save_photo
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -101,13 +101,16 @@ def list_instructors(
 
 
 @instructors.get("/photos/{name}")
-def photo(name: str) -> FileResponse:
-    path = photo_dir("community") / name
-    if not name.endswith(".webp") or not name[:-5].isalnum() or not path.is_file():
-        raise error(404, "not_found")
-    return FileResponse(
-        path, media_type="image/webp", headers={"Cache-Control": "public, max-age=31536000"}
+def photo(name: str, db: Db) -> FileResponse:
+    # The photo of a blocked profile is hidden with it.
+    shown = db.scalar(
+        select(Instructor.id)
+        .where(Instructor.photo == name)
+        .where(Instructor.blocked.is_(False), Instructor.deleted.is_(False))
     )
+    if not shown:
+        raise error(404, "not_found")
+    return photo_response("community", name)
 
 
 def my_profile_out(i: Instructor, user: Caller) -> sc.MyProfileOut:
@@ -145,8 +148,9 @@ def save_profile(data: sc.InstructorIn, user: UserCaller, db: Db):
 def remove_profile(user: UserCaller, db: Db) -> None:
     i = db.scalar(select(Instructor).where(Instructor.user_id == user.user_id))
     if i:
-        i.deleted = True
+        old, i.photo, i.deleted = i.photo, None, True
         db.commit()
+        delete_photos("community", old)
 
 
 @instructors.post("/me/photo", response_model=sc.InstructorOut)
@@ -154,8 +158,9 @@ def set_photo(file: UploadFile, user: UserCaller, db: Db):
     i = db.scalar(select(Instructor).where(Instructor.user_id == user.user_id))
     if i is None or i.deleted or i.blocked:
         raise error(404, "not_found")
-    i.photo = save_photo("community", file)
+    old, i.photo = i.photo, save_photo("community", file)
     db.commit()
+    delete_photos("community", old)
     return instructor_out(i, user)
 
 
@@ -335,6 +340,9 @@ def moderate(
     x = _load(db, kind, target_id)
     if action == "delete":
         x.deleted = True
+        if kind == "instructor":
+            delete_photos("community", x.photo)
+            x.photo = None
     else:
         x.blocked = action == "block"
         x.cleared_by_admin = x.cleared_by_admin or action == "restore"

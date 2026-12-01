@@ -1,9 +1,12 @@
+import io
 from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 from seasonal_common.caller import Caller, internal_headers
 from seasonal_common.db import make_engine, utcnow
+from seasonal_common.settings import get_settings
 from seasonal_community import routes
 from seasonal_community.main import app
 from seasonal_community.models import Base, database
@@ -151,3 +154,25 @@ def test_moderation(client):
     assert profile(client).json()["detail"] == "blocked"
     client.post("/internal/moderation/instructor/1/restore")
     assert client.get("/instructors").json()["total"] == 1
+
+
+def test_an_old_or_blocked_instructor_photo_is_not_public(client, tmp_path, monkeypatch):
+    monkeypatch.setattr(get_settings(), "data_dir", tmp_path)
+    profile(client)
+
+    def upload(color):
+        buf = io.BytesIO()
+        Image.new("RGB", (40, 30), color).save(buf, "PNG")
+        files = {"file": ("a.png", buf.getvalue())}
+        r = client.post("/instructors/me/photo", files=files, headers=user(1))
+        return r.json()["photo"].removeprefix("/api")
+
+    first, second = upload("red"), upload("blue")
+    assert client.get(first).status_code == 404
+    assert client.get(second).status_code == 200
+    client.post("/internal/moderation/instructor/1/block")
+    assert client.get(second).status_code == 404
+    client.post("/internal/moderation/instructor/1/restore")
+    assert client.get(second).status_code == 200
+    client.delete("/instructors/me", headers=user(1))
+    assert client.get(second).status_code == 404

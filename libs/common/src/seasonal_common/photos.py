@@ -8,6 +8,7 @@ import secrets
 from pathlib import Path
 
 from fastapi import HTTPException, UploadFile, status
+from fastapi.responses import FileResponse
 
 from .settings import get_settings
 
@@ -40,3 +41,23 @@ def save_photo(service: str, file: UploadFile) -> str:
     name = f"{secrets.token_hex(12)}.webp"
     img.save(photo_dir(service) / name, "WEBP", quality=82)
     return name
+
+
+def photo_response(service: str, name: str) -> FileResponse:
+    """A day in caches: a photo must be able to disappear."""
+    path = photo_dir(service) / name
+    if not is_photo_name(name) or not path.is_file():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="not_found")
+    return FileResponse(
+        path, media_type="image/webp", headers={"Cache-Control": "public, max-age=86400"}
+    )
+
+
+def is_photo_name(name: str) -> bool:
+    return name.endswith(".webp") and name[:-5].isalnum()
+
+
+def delete_photos(service: str, *names: str | None) -> None:
+    for name in names:
+        if name and is_photo_name(name):
+            (photo_dir(service) / name).unlink(missing_ok=True)

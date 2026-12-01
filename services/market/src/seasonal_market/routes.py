@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, status
 from fastapi.responses import FileResponse
 from seasonal_common.caller import AnyCaller, Caller, InternalOnly, UserCaller
 from seasonal_common.limits import RateLimiter
-from seasonal_common.photos import photo_dir, save_photo
-from sqlalchemy import func, select
+from seasonal_common.photos import delete_photos, is_photo_name, photo_response, save_photo
+from sqlalchemy import String, cast, func, select
 from sqlalchemy.orm import Session
 
 from . import schemas as sc
@@ -56,6 +56,12 @@ def load(db: Session, listing_id: int, caller: Caller) -> Listing:
     if x is None or not (x.status in PUBLIC or mine):
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="not_found")
     return x
+
+
+def remove(db: Session, x: Listing) -> None:
+    names, x.photos, x.status = list(x.photos), [], Status.deleted
+    db.commit()
+    delete_photos("market", *names)
 
 
 def load_own(db: Session, listing_id: int, user: Caller) -> Listing:
@@ -117,13 +123,16 @@ def my_listings(user: UserCaller, db: Db):
 
 
 @router.get("/photos/{name}")
-def photo(name: str) -> FileResponse:
-    path = photo_dir("market") / name
-    if not name.endswith(".webp") or not name[:-5].isalnum() or not path.is_file():
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="not_found")
-    return FileResponse(
-        path, media_type="image/webp", headers={"Cache-Control": "public, max-age=31536000"}
+def photo(name: str, db: Db) -> FileResponse:
+    # Photos of a blocked listing are hidden with it.
+    shown = is_photo_name(name) and db.scalar(
+        select(Listing.id)
+        .where(cast(Listing.photos, String).contains(name))
+        .where(Listing.status.not_in((Status.blocked, Status.deleted)))
     )
+    if not shown:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="not_found")
+    return photo_response("market", name)
 
 
 @router.post("", response_model=sc.ListingOut, status_code=201)
@@ -174,8 +183,7 @@ def update(listing_id: int, data: sc.ListingPatch, user: UserCaller, db: Db):
 
 @router.delete("/{listing_id}", status_code=204)
 def delete(listing_id: int, user: UserCaller, db: Db) -> None:
-    load_own(db, listing_id, user).status = Status.deleted
-    db.commit()
+    remove(db, load_own(db, listing_id, user))
 
 
 @router.post("/{listing_id}/photos", response_model=sc.ListingOut)
@@ -215,6 +223,6 @@ def moderate(listing_id: int, action: Literal["block", "restore", "delete"], db:
             x.status_before_block = None
         x.cleared_by_admin = True
     else:
-        x.status = Status.deleted
+        remove(db, x)
     db.commit()
     return {"ok": True}
