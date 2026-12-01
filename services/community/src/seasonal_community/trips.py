@@ -1,7 +1,5 @@
 """Groups going to the mountain: who comes, with which car, and who decides."""
 
-import logging
-from collections.abc import Iterable
 from datetime import timedelta
 from typing import Annotated
 
@@ -9,8 +7,6 @@ from fastapi import APIRouter, Query
 from seasonal_common.caller import AnyCaller, Caller, InternalOnly, UserCaller
 from seasonal_common.db import utcnow
 from seasonal_common.limits import RateLimiter
-from seasonal_common.settings import get_settings
-from seasonal_common.siblings import ServiceDown, call
 from sqlalchemy import and_, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -18,9 +14,8 @@ from sqlalchemy.orm import Session
 from . import schemas as sc
 from .models import MemberStatus, Trip, TripMember
 from .notices import tell, untell
+from .profiles import fetch_profiles
 from .routes import Db, error
-
-log = logging.getLogger("seasonal.trips")
 
 trips = APIRouter(prefix="/trips", tags=["trips"], dependencies=[InternalOnly])
 
@@ -31,17 +26,6 @@ ask_limit = RateLimiter(20, 86400)
 ON_THE_WAY = timedelta(hours=24)
 AHEAD = timedelta(days=180)
 CONTACTS = {"phone", "telegram"}
-
-
-def fetch_profiles(ids: Iterable[int]) -> dict[int, dict]:
-    """Photos, experience and contacts are kept by the identity service."""
-    url = f"{get_settings().identity_url}/internal/profiles"
-    try:
-        rows = call("POST", url, json={"ids": sorted(set(ids))}, timeout=3)
-    except ServiceDown as exc:
-        log.warning("profiles: %s", exc)
-        return {}  # names and cars are still worth showing
-    return {p.pop("id"): p for p in rows}
 
 
 def who(trip: Trip, status: MemberStatus) -> list[TripMember]:

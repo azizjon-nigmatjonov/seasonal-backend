@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from seasonal_common.caller import Caller, internal_headers
 from seasonal_common.db import make_engine, utcnow
 from seasonal_common.siblings import ServiceDown
+from seasonal_community import profiles
 from seasonal_community import trips as module
 from seasonal_community.main import app
 from seasonal_community.models import Base, Trip, database
@@ -33,6 +34,10 @@ def stored(ids):
     }
 
 
+def identity(method, url, json, timeout):
+    return [{"id": i} | p for i, p in stored(json["ids"]).items()]
+
+
 @pytest.fixture
 def client(monkeypatch):
     engine = make_engine("sqlite://", poolclass=StaticPool)
@@ -40,7 +45,7 @@ def client(monkeypatch):
     database.bind(engine)
     module.open_limit.reset()
     module.ask_limit.reset()
-    monkeypatch.setattr(module, "fetch_profiles", stored)
+    monkeypatch.setattr(profiles, "call", identity)
     with TestClient(app) as c:
         c.headers.update(internal_headers())
         yield c
@@ -75,6 +80,12 @@ def told(client, uid):
     return r["unread"], [(n["kind"], n["actor"]) for n in r["items"]]
 
 
+def waiting(client, uid=OWNER):
+    r = client.get("/notifications", headers=user(uid)).json()
+    assert r["unread"] >= len(r["requests"])
+    return [(x["trip_id"], x["user_id"]) for x in r["requests"]]
+
+
 def test_the_owner_is_the_first_member(client):
     t = open_trip(client, has_car=True, free_seats=2).json()
     assert (t["people"], t["cars"], t["free_seats"], t["my_status"]) == (1, 1, 2, "owner")
@@ -85,11 +96,12 @@ def test_joining_needs_the_owners_answer(client):
     open_trip(client)
     t = ask(client, ANNA, message="Hi!").json()
     assert (t["my_status"], t["people"]) == ("asked", 1)
-    assert told(client, OWNER) == (1, [("asked", "rider2")])
+    assert told(client, OWNER) == (1, []) and waiting(client) == [(1, ANNA)]
     seen = see(client, OWNER)
     assert seen["requests_count"] == 1 and seen["requests"][0]["message"] == "Hi!"
     assert answer(client, ANNA).json()["people"] == 2
     assert see(client, ANNA)["my_status"] == "member"
+    assert told(client, OWNER) == (0, [("asked", "rider2")])  # answered: history
     assert told(client, ANNA) == (1, [("accepted", "rider1")])
 
 
@@ -258,10 +270,49 @@ def test_dates(client):
 def test_reading_notifications(client):
     open_trip(client)
     ask(client, ANNA)
-    assert client.post("/notifications/read", headers=user(OWNER)).json()["unread"] == 0
-    assert client.get("/notifications", headers=user(OWNER)).json()["items"][0]["read"] is True
+    answer(client, ANNA)
+    assert told(client, ANNA) == (1, [("accepted", "rider1")])
+    assert client.post("/notifications/read", headers=user(ANNA)).json()["unread"] == 0
+    assert client.get("/notifications", headers=user(ANNA)).json()["items"][0]["read"] is True
     assert client.get("/notifications", headers=GUEST).status_code == 401
     assert told(client, ZARA) == (0, [])
+
+
+def test_a_request_stays_until_the_owner_answers(client):
+    open_trip(client)
+    for uid in (ANNA, TIMUR, ZARA):
+        ask(client, uid)
+    for _ in range(3):  # looking does not close it
+        r = client.post("/notifications/read", headers=user(OWNER)).json()
+        assert r["unread"] == 3 and r["items"] == []
+    see(client, OWNER)
+    assert waiting(client) == [(1, ANNA), (1, TIMUR), (1, ZARA)]
+    answer(client, ANNA)
+    answer(client, TIMUR, "decline")
+    assert waiting(client) == [(1, ZARA)]
+    client.post("/trips/1/leave", headers=user(ZARA))
+    assert waiting(client) == [] and told(client, OWNER)[0] == 0
+    assert waiting(client, ANNA) == []  # only the owner is asked
+
+
+def test_a_request_ends_with_the_trip(client):
+    open_trip(client)
+    ask(client, ANNA)
+    client.post("/internal/moderation/trip/1/block")
+    assert waiting(client) == []
+    client.post("/internal/moderation/trip/1/restore")
+    assert waiting(client) == [(1, ANNA)]
+    client.delete("/trips/1", headers=user(OWNER))
+    assert waiting(client) == []
+
+
+def test_a_request_says_when_the_group_is_full(client):
+    open_trip(client, size=2)
+    ask(client, ANNA)
+    ask(client, TIMUR)
+    answer(client, ANNA)
+    r = client.get("/notifications", headers=user(OWNER)).json()["requests"]
+    assert [(x["user_id"], x["full"]) for x in r] == [(TIMUR, True)]
 
 
 def test_the_owner_cancels_instead_of_leaving(client):
@@ -282,26 +333,24 @@ def test_moderation(client):
 
 
 def test_names_and_cars_without_the_identity_service(client, monkeypatch):
-    monkeypatch.undo()
 
     def down(*_, **__):
         raise ServiceDown("identity")
 
-    monkeypatch.setattr(module, "call", down)
+    monkeypatch.setattr(profiles, "call", down)
     open_trip(client, has_car=True, free_seats=2)
     t = see(client, ANNA)
     assert t["members"][0]["username"] == "rider1" and t["members"][0]["photo"] is None
 
 
 def test_profiles_are_asked_for_once(client, monkeypatch):
-    monkeypatch.undo()
     asked = []
 
     def answer_(method, url, **kw):
         asked.append(kw["json"]["ids"])
         return [{"id": i} | p for i, p in stored(kw["json"]["ids"]).items()]
 
-    monkeypatch.setattr(module, "call", answer_)
+    monkeypatch.setattr(profiles, "call", answer_)
     for _ in range(3):
         open_trip(client)
     asked.clear()

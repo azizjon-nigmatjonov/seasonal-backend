@@ -154,6 +154,20 @@ class NoticeOut(BaseModel):
     open: bool
 
 
+class RequestOut(BaseModel):
+    """Somebody waits for the owner's answer."""
+
+    trip_id: int
+    user_id: int
+    username: str
+    photo: str | None = None
+    starts_at: datetime
+    meeting_point: str
+    # The group must get bigger before anybody else can be accepted.
+    full: bool
+
+
 class NoticesOut(BaseModel):
     unread: int
+    requests: list[RequestOut]
     items: list[NoticeOut]
