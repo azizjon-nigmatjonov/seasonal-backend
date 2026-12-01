@@ -115,7 +115,9 @@ async def forward(path: str, request: Request) -> Response:
         forget(caller.user_id)
     if parts[-1] == "block":
         forget()
-    if device_id(request) is None and not is_agent(request):
+    # Photos are kept by shared caches, which must not hold somebody's cookie.
+    photo = parts[1:2] == ["photos"]
+    if device_id(request) is None and not photo and not is_agent(request):
         raw = secrets.token_urlsafe(16)
         out.set_cookie(DEVICE_COOKIE, sign_device(raw), max_age=365 * 86400, **cookie)
     return out

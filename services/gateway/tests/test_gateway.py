@@ -251,3 +251,8 @@ def test_with_an_edge_token_only_the_website_and_the_agent_are_answered(client, 
 def test_the_edge_address_is_ignored_without_the_token(client, seen):
     client.get("/api/articles", headers={"X-Edge-Client-IP": "9.9.9.9"})
     assert seen[-1].headers["x-client-ip"] != "9.9.9.9"
+
+
+def test_a_photo_sets_no_cookie(client):
+    assert "set-cookie" not in client.get("/api/listings/photos/abc123.webp").headers
+    assert "set-cookie" in client.get("/api/articles").headers

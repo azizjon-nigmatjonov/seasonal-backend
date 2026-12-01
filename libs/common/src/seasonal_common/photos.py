@@ -44,12 +44,12 @@ def save_photo(service: str, file: UploadFile) -> str:
 
 
 def photo_response(service: str, name: str) -> FileResponse:
-    """A day in caches: a photo must be able to disappear."""
+    """Ten minutes in caches (the website's CDN keeps it too): a photo must be able to go."""
     path = photo_dir(service) / name
     if not is_photo_name(name) or not path.is_file():
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="not_found")
     return FileResponse(
-        path, media_type="image/webp", headers={"Cache-Control": "public, max-age=86400"}
+        path, media_type="image/webp", headers={"Cache-Control": "public, max-age=600"}
     )
 
 
