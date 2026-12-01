@@ -1,4 +1,4 @@
-.PHONY: install secrets dev test lint migrate server-env serve backup
+.PHONY: install secrets dev test lint migrate server-env serve backup install-services
 
 install:
 	uv sync --all-packages
@@ -31,3 +31,7 @@ serve:
 
 backup:
 	SEASONAL_ENV_FILE=.env.production uv run python scripts/backup.py
+
+# Start at login: backend, agent, daily backup (macOS)
+install-services:
+	uv run python scripts/install_services.py

@@ -16,4 +16,4 @@ Five FastAPI services. Each has its own SQLite file in `data/` and its own migra
 
 ## As a server on one computer
 
-`make server-env SITE=https://your-site` once, then `make serve`. It uses ports 9420-9424 on 127.0.0.1; point a tunnel (Tailscale Funnel or Cloudflare Tunnel) at the gateway, 9420. The gateway answers only requests that carry `EDGE_TOKEN`, so put the same value on Vercel. `make backup` copies the databases and photos.
+`make server-env SITE=https://your-site` once, then `make serve`. It uses ports 9420-9424 on 127.0.0.1; point a tunnel (Tailscale Funnel or Cloudflare Tunnel) at the gateway, 9420. The gateway answers only requests that carry `EDGE_TOKEN`, so put the same value on Vercel. `make backup` copies the databases and photos. `make install-services` starts everything at login and backs up daily (after `make server-env` in seasonal-agent too); logs are in `~/Library/Logs/Seasonal`.
